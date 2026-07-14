@@ -1,125 +1,270 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<%@ page import="java.util.List" %> 
-<%@ page import="com.asiphe.model.ClassSubject" %> 
-<%@ page import="com.asiphe.model.SchoolClass" %> 
-<%@ page import="com.asiphe.model.Subject" %> 
+<%@ page import="java.util.List" %>
+<%@ page import="com.asiphe.model.ClassSubject" %>
+<%@ page import="com.asiphe.model.SchoolClass" %>
+<%@ page import="com.asiphe.model.Subject" %>
 
 <%
+    if(session.getAttribute("admin") == null){
+        response.sendRedirect("login.jsp");
+        return;
+    }
 
-	List<ClassSubject> assignments = 
-			(List<ClassSubject>)request.getAttribute("assignments");
-	
-	List<SchoolClass> classes = 
-			(List<SchoolClass>)request.getAttribute("classes");
-	
-	List<Subject> subjects = 
-			(List<Subject>)request.getAttribute("subjects");
+    List<ClassSubject> assignments =
+            (List<ClassSubject>) request.getAttribute("assignments");
 
+    List<SchoolClass> classes =
+            (List<SchoolClass>) request.getAttribute("classes");
+
+    List<Subject> subjects =
+            (List<Subject>) request.getAttribute("subjects");
 %>
 
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Assign Subjects</title>
+<title>Assign Subjects to Classes</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+}
+
+.header{
+    background:#2e86de;
+    color:white;
+    text-align:center;
+    padding:20px;
+    box-shadow:0 2px 8px rgba(0,0,0,.2);
+}
+
+.container{
+    width:90%;
+    max-width:1100px;
+    margin:30px auto;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 0 12px rgba(0,0,0,.1);
+    margin-bottom:30px;
+}
+
+h2,h3{
+    color:#2e86de;
+    margin-bottom:20px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.form-table td{
+    padding:10px;
+}
+
+.list-table th,
+.list-table td{
+    border:1px solid #ddd;
+    padding:12px;
+    text-align:left;
+}
+
+.list-table th{
+    background:#2e86de;
+    color:white;
+}
+
+.list-table tr:nth-child(even){
+    background:#f8f9fa;
+}
+
+select{
+    width:100%;
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+input[type=submit]{
+    background:#2e86de;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:5px;
+    cursor:pointer;
+    font-size:15px;
+}
+
+input[type=submit]:hover{
+    background:#21618c;
+}
+
+.action-btn{
+    text-decoration:none;
+    color:white;
+    background:#e74c3c;
+    padding:6px 12px;
+    border-radius:5px;
+}
+
+.back-btn{
+    display:block;
+    width:100%;
+    text-align:center;
+    text-decoration:none;
+    background:#34495e;
+    color:white;
+    padding:15px;
+    border-radius:8px;
+    font-weight:bold;
+    transition:.3s;
+}
+
+.back-btn:hover{
+    background:#2c3e50;
+}
+</style>
+
 </head>
 <body>
 
-	<h2>Assign Subjects To Classes</h2>
-	
-	<a href="dashboard.jsp">Back to Dashboard</a>
-	
-	<hr>
-	
-	<form action="${pageContext.request.contextPath}/class-subjects" method="post">
-	
-		Class:
-		<select name="classId">
-		
-			<%
-				for(SchoolClass schoolClass : classes){
-			%>
-		
-			<option value="<%= schoolClass.getClassId() %>">
-				<%= schoolClass.getClassName() %>
-			</option>	
-			
-			<%
-				}
-			%>
-		
-		</select>
-		<br><br>
-		
-		Subject:
-		<select name="subjectId">
-		
-			<%
-				for(Subject subject : subjects){
-			%>
-			
-			<option value="<%= subject.getSubjectId() %>">
-				<%= subject.getSubjectName() %>
-			</option>
-			
-			<%
-				}
-			%>	
-		
-		</select>
-		<br><br>
-		
-		<input type="submit"
-		       value="Assign Subject">
+<div class="header">
+    <h1>Assign Subjects to Classes</h1>
+</div>
 
-	</form>
-	<hr>
-	
-	<h3>Current Assignments</h3>
-	
-	<table border="1">
-	
-		<tr>
-			<th>ID</th>
-			<th>Class</th>
-			<th>Subject</th>
-			<th>Actions</th>
-		</tr>
-		
-		<%
-			if(assignments != null){
-				for(ClassSubject assignment : assignments){
-		%>	
-		
-		<tr>
-		
-			<td>
-				<%= assignment.getId() %>
-			</td>
-			
-			<td>
-				<%= assignment.getSchoolClass().getClassName() %>
-			</td>
-			
-			<td>
-				<%= assignment.getSubject().getSubjectName() %>
-			</td>	
-			
-			<td>
-				<a
-				href="${pageContext.request.contextPath}/class-subjects?action=delete&id=<%= assignment.getId() %>">
-					Remove </a> 
-			</td>
-		</tr>
-		
-		<%
-				}
-			}
-		%>			
-	</table>
-		
-		
-		<a href="dashboard.jsp">Back to Dashboard</a>	
+<div class="container">
+
+    <div class="card">
+
+        <h3>Assign Subject</h3>
+
+        <form action="${pageContext.request.contextPath}/class-subjects" method="post">
+
+            <table class="form-table">
+
+                <tr>
+                    <td>Class</td>
+
+                    <td>
+                        <select name="classId">
+
+                            <%
+                            for(SchoolClass schoolClass : classes){
+                            %>
+
+                            <option value="<%= schoolClass.getClassId() %>">
+                                <%= schoolClass.getClassName() %>
+                            </option>
+
+                            <%
+                            }
+                            %>
+
+                        </select>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Subject</td>
+
+                    <td>
+                        <select name="subjectId">
+
+                            <%
+                            for(Subject subject : subjects){
+                            %>
+
+                            <option value="<%= subject.getSubjectId() %>">
+                                <%= subject.getSubjectName() %>
+                            </option>
+
+                            <%
+                            }
+                            %>
+
+                        </select>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td></td>
+
+                    <td>
+                        <input type="submit" value="Assign Subject">
+                    </td>
+                </tr>
+
+            </table>
+
+        </form>
+
+    </div>
+
+    <div class="card">
+
+        <h3>Current Assignments</h3>
+
+        <table class="list-table">
+
+            <tr>
+                <th>ID</th>
+                <th>Class</th>
+                <th>Subject</th>
+                <th>Actions</th>
+            </tr>
+
+            <%
+            if(assignments != null){
+                for(ClassSubject assignment : assignments){
+            %>
+
+            <tr>
+
+                <td><%= assignment.getId() %></td>
+
+                <td><%= assignment.getSchoolClass().getClassName() %></td>
+
+                <td><%= assignment.getSubject().getSubjectName() %></td>
+
+                <td>
+
+                    <a class="action-btn"
+                       href="${pageContext.request.contextPath}/class-subjects?action=delete&id=<%= assignment.getId() %>"
+                       onclick="return confirm('Remove this subject assignment?');">
+                        Remove
+                    </a>
+
+                </td>
+
+            </tr>
+
+            <%
+                }
+            }
+            %>
+
+        </table>
+
+    </div>
+
+    <a class="back-btn" href="dashboard.jsp">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
 </body>
 </html>

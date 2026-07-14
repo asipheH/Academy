@@ -60,7 +60,6 @@ public class TeacherServlet extends HttpServlet {
 
 		if (teacherId != null && !teacherId.isEmpty()) {
 
-			// UPDATE
 			Teacher teacher = repository.findById(Long.parseLong(teacherId));
 
 			teacher.setTeacherName(request.getParameter("teacherName"));
@@ -70,7 +69,6 @@ public class TeacherServlet extends HttpServlet {
 
 		} else {
 
-			// INSERT
 			Teacher teacher = new Teacher();
 
 			teacher.setTeacherName(request.getParameter("teacherName"));

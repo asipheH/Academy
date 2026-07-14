@@ -59,26 +59,59 @@ public class TeacherRepositoryImpl implements TeacherRepository {
 
 	}
 
+//	@Override
+//	public void delete(Long id) {
+//		Transaction tx = null;
+//
+//		try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+//			tx = session.beginTransaction();
+//
+//			Teacher teacher = session.get(Teacher.class, id);
+//
+//			if (teacher != null) {
+//				session.remove(teacher);
+//			}
+//			tx.commit();
+//		} catch (Exception e) {
+//			if (tx != null) {
+//				tx.rollback();
+//			}
+//			throw new RuntimeException("Failed to delete student", e);
+//		}
+//
+//	}
+
 	@Override
 	public void delete(Long id) {
+
 		Transaction tx = null;
 
 		try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+
 			tx = session.beginTransaction();
 
 			Teacher teacher = session.get(Teacher.class, id);
 
 			if (teacher != null) {
+
+				// Delete related teacher assignments first
+				session.createMutationQuery("delete from TeacherAssignment ta " + "where ta.teacher.teacherId = :id")
+						.setParameter("id", id).executeUpdate();
+
+				// Now delete the teacher
 				session.remove(teacher);
 			}
+
 			tx.commit();
+
 		} catch (Exception e) {
+
 			if (tx != null) {
 				tx.rollback();
 			}
-			throw new RuntimeException("Failed to delete student", e);
-		}
 
+			throw new RuntimeException("Failed to delete teacher", e);
+		}
 	}
 
 	@Override

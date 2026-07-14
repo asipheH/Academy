@@ -27,69 +27,54 @@ public class ClassServlet extends HttpServlet {
 
 		String action = request.getParameter("action");
 
-		if ("delete".equals(action)) {
-			Long id = Long.parseLong(request.getParameter("id"));
-
-			repository.delete(id);
-
-			response.sendRedirect(request.getContextPath() + "/classes");
-			return;
-		}
-
 		if ("edit".equals(action)) {
+
 			Long id = Long.parseLong(request.getParameter("id"));
 
 			SchoolClass schoolClass = repository.findById(id);
 
 			request.setAttribute("schoolClass", schoolClass);
-
 			request.getRequestDispatcher("/edit-class.jsp").forward(request, response);
-			return;
+
+		} else if ("delete".equals(action)) {
+
+			Long id = Long.parseLong(request.getParameter("id"));
+
+			repository.delete(id);
+
+			response.sendRedirect("classes");
+
+		} else {
+
+			request.setAttribute("classes", repository.findAll());
+			request.getRequestDispatcher("/classes.jsp").forward(request, response);
 		}
-
-		request.setAttribute("classes", repository.findAll());
-
-		request.getRequestDispatcher("/classes.jsp").forward(request, response);
 	}
 
 	@Override
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
-		String action = request.getParameter("action");
 
-		if ("update".equals(action)) {
-			updateClass(request);
+		String classId = request.getParameter("classId");
+
+		if (classId != null && !classId.isEmpty()) {
+
+			SchoolClass schoolClass = repository.findById(Long.parseLong(classId));
+
+			schoolClass.setClassName(request.getParameter("className"));
+
+			repository.update(schoolClass);
+
 		} else {
-			saveClass(request);
+
+			SchoolClass schoolClass = new SchoolClass();
+
+			schoolClass.setClassName(request.getParameter("className"));
+
+			repository.save(schoolClass);
 		}
 
-		response.sendRedirect(request.getContextPath() + "/classes");
-	}
-
-	private void saveClass(HttpServletRequest request) {
-		SchoolClass schoolClass = new SchoolClass();
-
-		String className = request.getParameter("className");
-
-		schoolClass.setClassName(className);
-
-		repository.save(schoolClass);
-
-		System.out.println("Saved class name: " + className);
-	}
-
-	private void updateClass(HttpServletRequest request) {
-		Long id = Long.parseLong(request.getParameter("id"));
-
-		SchoolClass schoolClass = repository.findById(id);
-
-		String className = request.getParameter("className");
-
-		schoolClass.setClassName(className);
-
-		repository.update(schoolClass);
-
-		System.out.println("Updated class name: " + className);
+		response.sendRedirect("classes");
 	}
 
 }
